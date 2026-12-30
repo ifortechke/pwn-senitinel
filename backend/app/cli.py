@@ -1,9 +1,9 @@
-import hashlib
 import secrets
 
 from .config import DATABASE_URL
 from .database import Base, create_database
 from .models import AppSetting
+from .security import hash_api_key
 
 
 def main():
@@ -18,10 +18,10 @@ def main():
     if args.command == "rotate-ingest-key":
         key = secrets.token_urlsafe(32)
         with session_factory.begin() as db:
-            setting = db.get(AppSetting, "ingest_api_key_sha256")
-            hashed = hashlib.sha256(key.encode()).hexdigest()
+            setting = db.get(AppSetting, "ingest_api_key_hash")
+            hashed = hash_api_key(key)
             if setting is None:
-                db.add(AppSetting(key="ingest_api_key_sha256", value=hashed))
+                db.add(AppSetting(key="ingest_api_key_hash", value=hashed))
             else:
                 setting.value = hashed
         print("New ingestion key (shown once):")

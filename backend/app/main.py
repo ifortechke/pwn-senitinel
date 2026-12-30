@@ -1,6 +1,4 @@
 import asyncio
-import hashlib
-import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -15,6 +13,7 @@ from .config import DATABASE_URL, SURICATA_EVE_PATH
 from .database import Base, create_database
 from .ingestion import ingest_event
 from .models import Alert, AppSetting, SecurityEvent
+from .security import verify_api_key
 
 
 WEB_ROOT = Path(__file__).parent / "static"
@@ -56,11 +55,10 @@ def create_app(database_url: str = DATABASE_URL) -> FastAPI:
         x_api_key: str | None = Header(default=None, alias="X-API-Key"),
         db: Session = Depends(get_db),
     ):
-        saved_hash = db.get(AppSetting, "ingest_api_key_sha256")
+        saved_hash = db.get(AppSetting, "ingest_api_key_hash")
         if saved_hash is None:
             raise HTTPException(status_code=503, detail="Ingestion key is not configured")
-        supplied_hash = hashlib.sha256((x_api_key or "").encode()).hexdigest()
-        if not x_api_key or not secrets.compare_digest(supplied_hash, saved_hash.value):
+        if not x_api_key or not verify_api_key(x_api_key, saved_hash.value):
             raise HTTPException(status_code=401, detail="Invalid API key")
 
     application.mount("/static", StaticFiles(directory=WEB_ROOT), name="static")
@@ -161,9 +159,8 @@ def create_app(database_url: str = DATABASE_URL) -> FastAPI:
         try:
             supplied_key = await asyncio.wait_for(websocket.receive_text(), timeout=10)
             with session_factory() as db:
-                saved_hash = db.get(AppSetting, "ingest_api_key_sha256")
-                supplied_hash = hashlib.sha256(supplied_key.encode()).hexdigest()
-                if saved_hash is None or not secrets.compare_digest(supplied_hash, saved_hash.value):
+                saved_hash = db.get(AppSetting, "ingest_api_key_hash")
+                if saved_hash is None or not verify_api_key(supplied_key, saved_hash.value):
                     await websocket.close(code=1008)
                     return
                 last_id = db.scalar(select(func.max(SecurityEvent.id))) or 0

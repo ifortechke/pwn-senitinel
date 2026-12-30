@@ -18,7 +18,7 @@ python -m app.cli rotate-ingest-key
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Copy the one-time ingestion key into the dashboard to query the protected API. Keep it out of source control and rotate it with `python -m app.cli rotate-ingest-key`. The default database is a local SQLite file. Set `DATABASE_URL` to a PostgreSQL URL for a deployment.
+Copy the one-time ingestion key into the dashboard to query the protected API. The database stores a salted scrypt hash, never the plaintext key. Keep the key out of source control and rotate it with `python -m app.cli rotate-ingest-key`. The default database is a local SQLite file. Set `DATABASE_URL` to a PostgreSQL URL for a deployment.
 
 ### Docker Compose
 

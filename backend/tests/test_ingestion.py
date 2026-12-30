@@ -1,4 +1,3 @@
-import hashlib
 import tempfile
 import unittest
 
@@ -6,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.models import AppSetting
+from app.security import hash_api_key, verify_api_key
 
 
 class IngestionTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class IngestionTests(unittest.TestCase):
         self.client.__enter__()
         self.session_factory = self.app.state.session_factory
         with self.session_factory.begin() as db:
-            db.add(AppSetting(key="ingest_api_key_sha256", value=hashlib.sha256(b"test-key").hexdigest()))
+            db.add(AppSetting(key="ingest_api_key_hash", value=hash_api_key("test-key")))
 
     def tearDown(self):
         self.client.__exit__(None, None, None)
@@ -49,6 +49,14 @@ class IngestionTests(unittest.TestCase):
     def test_dashboard_and_static_assets_load(self):
         self.assertEqual(self.client.get("/").status_code, 200)
         self.assertEqual(self.client.get("/static/dashboard.js").status_code, 200)
+
+    def test_api_key_uses_salted_scrypt_hash(self):
+        with self.session_factory() as db:
+            saved_hash = db.get(AppSetting, "ingest_api_key_hash").value
+        self.assertTrue(saved_hash.startswith("scrypt$"))
+        self.assertNotIn("test-key", saved_hash)
+        self.assertTrue(verify_api_key("test-key", saved_hash))
+        self.assertFalse(verify_api_key("incorrect", saved_hash))
 
     def test_suricata_signature_generates_alert_and_dashboard_is_protected(self):
         payload = {
