@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1220">
+    <title>PWNSS Sentinel | Security Operations</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="PWNSS Sentinel home">
+        <span class="brand-mark">P</span>
+        <span><strong>PWNSS</strong><small>SENTINEL</small></span>
+      </a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav>
+        <a class="active" href="#overview">Overview</a>
+        <a href="#events">Security events</a>
+        <a href="#alerts">Alerts</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span> API connected
+        <small>Monitor. Detect. Investigate. Respond.</small>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div><span class="eyebrow">SECURITY OPERATIONS CENTER</span><h1>Overview</h1></div>
+        <form id="key-form" class="key-form">
+          <label for="api-key">Ingestion API key</label>
+          <input id="api-key" type="password" autocomplete="off" placeholder="Enter key to connect live stream">
+          <button type="submit">Connect</button>
+        </form>
+      </header>
+      <section class="welcome">
+        <div><span class="live-pulse"></span> LIVE MONITORING <span class="muted">· Data from your Sentinel database</span></div>
+        <p id="connection-state">Enter your API key to connect to protected event feeds.</p>
+      </section>
+      <section class="metrics" aria-label="Security overview">
+        <article class="metric"><span>Total events</span><strong id="total-events">—</strong><small>Stored records</small></article>
+        <article class="metric"><span>Active alerts</span><strong id="total-alerts">—</strong><small>Detection matches</small></article>
+        <article class="metric"><span>Critical / High</span><strong id="critical-high">—</strong><small>Events by severity</small></article>
+        <article class="metric"><span>Medium / Low</span><strong id="medium-low">—</strong><small>Events by severity</small></article>
+      </section>
+      <section class="panel" id="events">
+        <div class="panel-heading"><div><h2>Recent security events</h2><p>Most recent normalized activity</p></div><button id="refresh" class="secondary">Refresh</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>Source / IP</th><th>Detection</th><th>Severity</th><th>Status</th></tr></thead><tbody id="events-body"><tr><td colspan="5" class="empty">Connect to load real event data.</td></tr></tbody></table></div>
+      </section>
+      <section class="panel" id="alerts">
+        <div class="panel-heading"><div><h2>Detection alerts</h2><p>Events matching enabled built-in detection logic</p></div></div>
+        <div id="alerts-list" class="alerts-list"><p class="empty">No alert data loaded.</p></div>
+      </section>
+      <footer>PWNSS Sentinel <span>·</span> No sample findings are displayed as real security data.</footer>
+    </main>
+    <script src="/static/dashboard.js" defer></script>
+  </body>
+</html>
